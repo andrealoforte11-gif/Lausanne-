@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Premium — Connexion</title>
+<style>
+  :root{
+    --ink:#232f3e; --ink-2:#1a2230; --ink-3:#0f1622;
+    --orange:#ff9900; --orange-d:#e08600;
+    --bg:#eef1f6; --card:#ffffff; --muted:#5b6572;
+    --line:#e2e7ee; --err:#d63b2f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#232f3e; --ink-2:#1a2230; --ink-3:#0f1622;
+      --orange:#ff9900; --orange-d:#e08600;
+      --bg:#0c1119; --card:#161d29; --muted:#9aa4b2;
+      --line:#2a3444; --err:#ff6b5e;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px 16px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 620px at 50% -12%, rgba(255,153,0,.12), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+  }
+  .card{
+    width:100%; max-width:432px; background:var(--card);
+    border:1px solid var(--line); border-radius:20px;
+    box-shadow:0 26px 60px -22px rgba(15,22,34,.5);
+    overflow:hidden;
+  }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; background:var(--ink); color:#fff;
+  }
+  .brand{ display:flex; align-items:center; gap:9px; }
+  .brand .a{
+    font-weight:800; font-size:22px; letter-spacing:-.5px;
+    color:var(--orange); line-height:1;
+  }
+  .brand .a span{ color:#fff; font-size:15px; font-weight:700; letter-spacing:0; }
+  .brand .smile{
+    width:26px; height:11px; border-bottom:3px solid var(--orange);
+    border-radius:0 0 26px 26px; transform:translateY(1px);
+  }
+  .badge{
+    font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--orange); border:1px solid rgba(255,153,0,.5);
+    padding:5px 9px; border-radius:999px;
+  }
+  .progress{
+    display:flex; align-items:center; gap:8px;
+    padding:16px 20px 4px;
+  }
+  .pnode{
+    width:26px; height:26px; border-radius:50%; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700;
+    background:var(--line); color:var(--muted);
+    transition:background .3s, color .3s, box-shadow .3s;
+  }
+  .pnode.active{ background:var(--orange); color:var(--ink-3); box-shadow:0 0 0 4px rgba(255,153,0,.22); }
+  .pnode.done{ background:var(--ink); color:#fff; }
+  .pbar{ flex:1 1 auto; height:3px; border-radius:3px; background:var(--line); overflow:hidden; }
+  .pbar i{ display:block; height:100%; width:0; background:var(--orange); transition:width .45s ease; }
+  .pbar i.on{ width:100%; }
+
+  .body{ padding:18px 20px 22px; }
+  .step{ display:none; }
+  .step.active{ display:block; animation:rise .38s ease; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+
+  .eyebrow{
+    font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--orange-d); margin:0 0 6px;
+  }
+  h1{ font-size:22px; line-height:1.2; margin:0 0 6px; color:var(--ink); }
+  .sub{ font-size:13.5px; color:var(--muted); margin:0 0 18px; line-height:1.5; }
+
+  .field{ margin-bottom:14px; }
+  .field label{
+    display:block; font-size:12.5px; font-weight:600; color:var(--ink);
+    margin-bottom:6px;
+  }
+  .field input{
+    width:100%; font:inherit; font-size:15px; color:var(--ink);
+    background:var(--card); border:1.5px solid var(--line); border-radius:11px;
+    padding:12px 13px; outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  .field input::placeholder{ color:var(--muted); opacity:.7; }
+  .field input:focus{ border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,153,0,.2); }
+  .field.invalid input{ border-color:var(--err); }
+  .field.invalid label{ color:var(--err); }
+  .err{ font-size:12px; color:var(--err); margin-top:5px; min-height:0; display:none; }
+  .field.invalid .err{ display:block; }
+
+  .row{ display:flex; gap:12px; }
+  .row .field{ flex:1 1 0; min-width:0; }
+  .row .field.wide{ flex:2 1 0; }
+  .row .field.slim{ flex:1 1 0; }
+
+  .check{
+    display:flex; align-items:center; gap:10px; cursor:pointer;
+    font-size:13.5px; color:var(--ink); user-select:none;
+  }
+  .check input{
+    appearance:none; -webkit-appearance:none; width:20px; height:20px; flex:0 0 auto;
+    border:1.5px solid var(--line); border-radius:6px; background:var(--card);
+    display:grid; place-content:center; cursor:pointer; transition:all .18s;
+  }
+  .check input::before{
+    content:""; width:11px; height:11px; border-radius:3px;
+    background:var(--ink-3); transform:scale(0); transition:transform .18s;
+  }
+  .check input:checked{ border-color:var(--orange); background:var(--orange); }
+  .check input:checked::before{ background:var(--ink-3); transform:scale(1); }
+  .check input:focus-visible{ box-shadow:0 0 0 3px rgba(255,153,0,.3); }
+
+  .btn{
+    width:100%; font:inherit; font-size:15px; font-weight:700;
+    color:var(--ink-3); background:var(--orange);
+    border:none; border-radius:12px; padding:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:background .2s, transform .1s, box-shadow .2s;
+  }
+  .btn:hover{ background:var(--orange-d); }
+  .btn:active{ transform:translateY(1px); }
+  .btn:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(255,153,0,.4); }
+  .btn .arw{ transition:transform .2s; }
+  .btn:hover .arw{ transform:translateX(3px); }
+  .btn.ghost{
+    background:transparent; color:var(--ink); border:1.5px solid var(--line);
+  }
+  .btn.ghost:hover{ background:rgba(0,0,0,.04); border-color:var(--muted); }
+  .btnrow{ display:flex; gap:10px; margin-top:6px; }
+  .btnrow .btn{ flex:1 1 0; }
+
+  .foot{
+    text-align:center; font-size:12px; color:var(--muted);
+    margin-top:16px; padding-top:14px; border-top:1px solid var(--line);
+  }
+  .foot b{ color:var(--ink); font-weight:700; }
+
+  /* confirmation */
+  .confirm{ text-align:center; }
+  .seal{
+    width:78px; height:78px; margin:6px auto 16px; border-radius:50%;
+    display:grid; place-content:center;
+  }
+  .seal.ok{ background:rgba(255,153,0,.16); }
+  .seal.no{ background:rgba(214,59,47,.14); }
+  .seal svg{ width:40px; height:40px; }
+  .seal.ok svg{ color:var(--orange-d); }
+  .seal.no svg{ color:var(--err); }
+  .seal .tick{
+    stroke-dasharray:30; stroke-dashoffset:30; animation:draw .5s .1s ease forwards;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .confirm h1{ margin-bottom:8px; }
+  .confirm .sub{ margin-bottom:18px; }
+  .receipt{
+    text-align:left; background:var(--bg); border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px; margin-bottom:18px;
+  }
+  .receipt .rl{
+    display:flex; justify-content:space-between; gap:12px;
+    font-size:13.5px; padding:7px 0;
+  }
+  .receipt .rl + .rl{ border-top:1px dashed var(--line); }
+  .receipt .rl span:first-child{ color:var(--muted); }
+  .receipt .rl span:last-child{ color:var(--ink); font-weight:600; text-align:right; }
+  .pill{
+    display:inline-block; font-size:12px; font-weight:700;
+    padding:4px 10px; border-radius:999px;
+  }
+  .pill.ok{ background:rgba(255,153,0,.18); color:var(--orange-d); }
+  .pill.no{ background:rgba(214,59,47,.15); color:var(--err); }
+
+  @media (max-width:380px){
+    .row{ flex-direction:column; gap:0; }
+  }
+</style>
+</head>
+<body>
+  <main class="card" role="region" aria-label="Amazon Premium">
+    <div class="topbar">
+      <div class="brand">
+        <span class="a">amazon<span>Premium</span></span>
+        <span class="smile" aria-hidden="true"></span>
+      </div>
+      <span class="badge">Premium</span>
+    </div>
+
+    <div class="progress" aria-hidden="true">
+      <span class="pnode" data-n="1">1</span>
+      <span class="pbar"><i></i></span>
+      <span class="pnode" data-n="2">2</span>
+      <span class="pbar"><i></i></span>
+      <span class="pnode" data-n="3">3</span>
+    </div>
+
+    <div class="body">
+      <!-- ÉTAPE 1 -->
+      <section class="step" data-step="1">
+        <p class="eyebrow">Étape 1 sur 3</p>
+        <h1>Connexion</h1>
+        <p class="sub">Accédez à votre compte pour gérer votre abonnement Premium.</p>
+        <div class="field" data-f="email">
+          <label for="email">Adresse e-mail ou numéro de téléphone</label>
+          <input id="email" type="text" autocomplete="username" placeholder="vous@exemple.fr">
+          <div class="err">Veuillez saisir une adresse e-mail ou un numéro valide.</div>
+        </div>
+        <div class="field" data-f="password">
+          <label for="password">Mot de passe</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+          <div class="err">Le mot de passe est requis.</div>
+        </div>
+        <button class="btn" type="button" data-next="2">Continuer <span class="arw">→</span></button>
+        <div class="foot">Nouveau client ? <b>Inscrivez-vous</b> pour profiter de Premium.</div>
+      </section>
+
+      <!-- ÉTAPE 2 -->
+      <section class="step" data-step="2">
+        <p class="eyebrow">Étape 2 sur 3</p>
+        <h1>Paiement Premium</h1>
+        <p class="sub">Confirmez les informations de facturation de votre abonnement.</p>
+        <div class="row">
+          <div class="field wide" data-f="nom">
+            <label for="nom">Nom</label>
+            <input id="nom" type="text" autocomplete="family-name" placeholder="Dupont">
+            <div class="err">Champ requis.</div>
+          </div>
+          <div class="field slim" data-f="prenom">
+            <label for="prenom">Prénom</label>
+            <input id="prenom" type="text" autocomplete="given-name" placeholder="Marie">
+            <div class="err">Champ requis.</div>
+          </div>
+        </div>
+        <div class="field" data-f="carte">
+          <label for="carte">Numéro de carte</label>
+          <input id="carte" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242">
+          <div class="err">Numéro de carte invalide (16 chiffres).</div>
+        </div>
+        <div class="row">
+          <div class="field slim" data-f="cvc">
+            <label for="cvc">CVC</label>
+            <input id="cvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123">
+            <div class="err">3 chiffres requis.</div>
+          </div>
+          <div class="field slim" data-f="date">
+            <label for="date">Date d'expiration</label>
+            <input id="date" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA">
+            <div class="err">Format MM/AA invalide.</div>
+          </div>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="resilier">
+          <span>Résilier mon abonnement Premium</span>
+        </label>
+        <div class="btnrow">
+          <button class="btn ghost" type="button" data-back="1">← Retour</button>
+          <button class="btn" type="button" data-next="3">Payer <span class="arw">→</span></button>
+        </div>
+      </section>
+
+      <!-- ÉTAPE 3 -->
+      <section class="step" data-step="3">
+        <div class="confirm">
+          <div class="seal" id="seal"></div>
+          <h1 id="cTitle"></h1>
+          <p class="sub" id="cSub"></p>
+          <div class="receipt" id="receipt"></div>
+          <button class="btn" type="button" id="cAction"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script>
+(function(){
+  "use strict";
+  var steps = document.querySelectorAll('.step');
+  var nodes = document.querySelectorAll('.pnode');
+  var bars  = document.querySelectorAll('.pbar i');
+  var current = 1;
+
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="tick" d="M5 12.5 10 17.5 19 6.5"/></svg>';
+  var CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg>';
+
+  function show(n){
+    current = n;
+    steps.forEach(function(s){ s.classList.toggle('active', +s.dataset.step === n); });
+    nodes.forEach(function(node){
+      var k = +node.dataset.n;
+      node.classList.toggle('active', k === n);
+      node.classList.toggle('done', k < n);
+      node.textContent = (k < n) ? '✓' : String(k);
+    });
+    bars.forEach(function(b, i){ b.classList.toggle('on', i < n - 1); });
+  }
+
+  function mark(name, ok){
+    var f = document.querySelector('.field[data-f="'+name+'"]');
+    if(f) f.classList.toggle('invalid', !ok);
+  }
+  function clearInvalid(){
+    document.querySelectorAll('.field.invalid').forEach(function(f){ f.classList.remove('invalid'); });
+  }
+
+  function validStep1(){
+    var email = document.getElementById('email').value.trim();
+    var pass  = document.getElementById('password').value;
+    var okE = email.length >= 3;
+    var okP = pass.length >= 1;
+    mark('email', okE); mark('password', okP);
+    return okE && okP;
+  }
+
+  function validStep2(){
+    var nom    = document.getElementById('nom').value.trim();
+    var prenom = document.getElementById('prenom').value.trim();
+    var carte  = document.getElementById('carte').value.replace(/\D/g,'');
+    var cvc    = document.getElementById('cvc').value.replace(/\D/g,'');
+    var date   = document.getElementById('date').value.trim();
+    var okN = nom.length >= 2;
+    var okP = prenom.length >= 2;
+    var okC = carte.length === 16;
+    var okV = cvc.length === 3;
+    var okD = /^\d{2}\/\d{2}$/.test(date);
+    mark('nom', okN); mark('prenom', okP); mark('carte', okC);
+    mark('cvc', okV); mark('date', okD);
+    return okN && okP && okC && okV && okD;
+  }
+
+  function fmtCard(v){
+    return v.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ');
+  }
+  function fmtExp(v){
+    var d = v.replace(/\D/g,'').slice(0,4);
+    return d.length > 2 ? d.slice(0,2) + '/' + d.slice(2) : d;
+  }
+  function fmtDate(v){
+    var d = v.replace(/\D/g,'').slice(0,4);
+    return d.length > 2 ? d.slice(0,2) + '/' + d.slice(2) : d;
+  }
+  function fmtName(v){
+    return v.replace(/\s+/g,' ').trim().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+  }
+
+  function renderConfirm(){
+    var res = document.getElementById('resilier').checked;
+    var nom = document.getElementById('nom').value.trim();
+    var pre = document.getElementById('prenom').value.trim();
+    var seal = document.getElementById('seal');
+    var title = document.getElementById('cTitle');
+    var sub   = document.getElementById('cSub');
+    var rec   = document.getElementById('receipt');
+    var act   = document.getElementById('cAction');
+
+    if(res){
+      seal.className = 'seal no';
+      seal.innerHTML = CROSS;
+      title.textContent = 'Abonnement résilié';
+      sub.textContent = 'Votre abonnement Premium a été résilié. Vous recevrez un e-mail de confirmation.';
+      rec.innerHTML =
+        '<div class="rl"><span>Statut</span><span class="pill no">Résilié</span></div>' +
+        '<div class="rl"><span>Titulaire</span><span>' + esc(nom) + ' ' + esc(pre) + '</span></div>' +
+        '<div class="rl"><span>Carte</span><span>•••• •••• •••• 4242</span></div>';
+      act.textContent = 'Retour à l’accueil';
+      act.dataset.back = '1';
+    } else {
+      seal.className = 'seal ok';
+      seal.innerHTML = TICK;
+      title.textContent = 'Abonnement confirmé';
+      sub.textContent = 'Bienvenue dans Premium. Vos avantages sont désormais actifs.';
+      rec.innerHTML =
+        '<div class="rl"><span>Statut</span><span class="pill ok">Actif</span></div>' +
+        '<div class="rl"><span>Titulaire</span><span>' + esc(nom) + ' ' + esc(pre) + '</span></div>' +
+        '<div class="rl"><span>Prochain renouvellement</span><span>' + esc(nextRenewal()) + '</span></div>';
+      act.textContent = 'Voir mes avantages';
+      act.dataset.back = '1';
+    }
+  }
+
+  function nextRenewal(){
+    var d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+  }
+  function esc(s){
+    return String(s).replace(/[&<>]/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' })[c];
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var nx = e.target.closest('[data-next]');
+    if(nx){
+      var t = +nx.dataset.next;
+      if(t === 2 && !validStep1()) return;
+      if(t === 3 && !validStep2()) return;
+      if(t === 3) renderConfirm();
+      show(t);
+      return;
+    }
+    var bk = e.target.closest('[data-back]');
+    if(bk){ show(+bk.dataset.back); }
+  });
+
+  document.addEventListener('input', function(e){
+    var el = e.target;
+    if(!el || !el.id) return;
+    if(el.id === 'carte') el.value = fmtCard(el.value);
+    if(el.id === 'cvc')   el.value = el.value.replace(/\D/g,'').slice(0,3);
+    if(el.id === 'date')  el.value = fmtExp(el.value);
+    if(el.id === 'nom' || el.id === 'prenom') el.value = fmtName(el.value);
+    var f = el.closest('.field');
+    if(f && f.classList.contains('invalid')) f.classList.remove('invalid');
+  });
+
+  show(1);
+})();
+</script>
+</body>
+</html>
